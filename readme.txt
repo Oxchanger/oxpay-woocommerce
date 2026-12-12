@@ -1,5 +1,5 @@
 === OxPay Crypto Payment Gateway for WooCommerce ===
-Contributors: oxchanger
+Contributors: oxpaylabs
 Tags: woocommerce, crypto payments, usdt, bitcoin, ton
 Requires at least: 5.8
 Tested up to: 6.7
@@ -10,7 +10,7 @@ License URI: https://opensource.org/licenses/MIT
 WC requires at least: 6.0
 WC tested up to: 9.6
 
-Accept USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL & BTC in WooCommerce with 0.5% flat fee and Non-Custodial or Custodial mode.
+Accept USDT, USDC, TON, SOL & BTC in WooCommerce with 0.5% flat fee, zero KYC, and Non-Custodial Direct Wallet or Custodial Vault settlement.
 
 == Description ==
 

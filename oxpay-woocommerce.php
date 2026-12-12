@@ -334,7 +334,19 @@ function oxpay_init_wc_gateway() {
          * @return true|WP_Error
          */
         protected function verify_webhook_request($raw_body, $timestamp, $signature) {
-            if ($this->replay_protection && '' !== $timestamp) {
+            // HIGH-07: Fail-closed if Webhook Secret is not configured!
+            if (empty($this->webhook_secret)) {
+                return new WP_Error(
+                    'oxpay_missing_secret',
+                    'OxPay Webhook Secret is not configured. Rejecting unverified webhook.'
+                );
+            }
+
+            if ('' === $signature || '' === $timestamp) {
+                return new WP_Error('oxpay_missing_signature', 'Missing HMAC signature or timestamp.');
+            }
+
+            if ($this->replay_protection) {
                 if (!ctype_digit($timestamp)) {
                     return new WP_Error('oxpay_invalid_timestamp', 'Invalid webhook timestamp format.');
                 }
@@ -347,14 +359,9 @@ function oxpay_init_wc_gateway() {
                 }
             }
 
-            if (!empty($this->webhook_secret)) {
-                if ('' === $signature || '' === $timestamp) {
-                    return new WP_Error('oxpay_missing_signature', 'Missing HMAC signature or timestamp.');
-                }
-                $expected = hash_hmac('sha256', $timestamp . '.' . $raw_body, $this->webhook_secret);
-                if (!hash_equals($expected, $signature)) {
-                    return new WP_Error('oxpay_invalid_signature', 'Invalid HMAC signature.');
-                }
+            $expected = hash_hmac('sha256', $timestamp . '.' . $raw_body, $this->webhook_secret);
+            if (!hash_equals($expected, $signature)) {
+                return new WP_Error('oxpay_invalid_signature', 'Invalid HMAC signature.');
             }
 
             return true;
@@ -413,13 +420,30 @@ function oxpay_init_wc_gateway() {
                 $this->send_json_response(404, array('error' => 'Order not found'));
             }
 
-            $status       = isset($inv['status']) ? strtoupper(sanitize_text_field($inv['status'])) : '';
-            $tx_hash      = isset($inv['txHash']) ? sanitize_text_field($inv['txHash']) : '';
-            $symbol       = isset($inv['symbol']) ? sanitize_text_field($inv['symbol']) : '';
-            $received     = isset($inv['receivedCrypto']) ? sanitize_text_field((string) $inv['receivedCrypto']) : '';
-            $invoice_code = isset($inv['invoiceCode']) ? sanitize_text_field($inv['invoiceCode']) : '';
+            $status        = isset($inv['status']) ? strtoupper(sanitize_text_field($inv['status'])) : '';
+            $tx_hash       = isset($inv['txHash']) ? sanitize_text_field($inv['txHash']) : '';
+            $symbol        = isset($inv['symbol']) ? sanitize_text_field($inv['symbol']) : '';
+            $received      = isset($inv['receivedCrypto']) ? sanitize_text_field((string) $inv['receivedCrypto']) : '';
+            $invoice_code  = isset($inv['invoiceCode']) ? sanitize_text_field($inv['invoiceCode']) : '';
+            $fiat_currency = isset($inv['fiatCurrency']) ? strtoupper(sanitize_text_field($inv['fiatCurrency'])) : '';
+            $fiat_amount   = isset($inv['fiatAmount']) ? (float) $inv['fiatAmount'] : 0.0;
 
-            if (!empty($invoice_code)) {
+            // HIGH-07: Enforce strict invoiceCode, currency, and amount verification before completing order
+            $saved_invoice_code = (string) $order->get_meta('_oxpay_invoice_code', true);
+            if ('' !== $saved_invoice_code && ('' === $invoice_code || !hash_equals($saved_invoice_code, $invoice_code))) {
+                $this->send_json_response(409, array('error' => 'Invoice code mismatch for this order'));
+            }
+            if ('PAID' === $status || 'OVERPAID' === $status) {
+                if ('' !== $fiat_currency && strtoupper((string) $order->get_currency()) !== $fiat_currency) {
+                    $this->send_json_response(409, array('error' => 'Invoice currency mismatch for this order'));
+                }
+                $expected_total = (float) $order->get_total();
+                if ($expected_total > 0 && $fiat_amount > 0 && ($fiat_amount < ($expected_total * 0.985))) {
+                    $this->send_json_response(409, array('error' => 'Invoice amount below order total'));
+                }
+            }
+
+            if (!empty($invoice_code) && '' === $saved_invoice_code) {
                 $order->update_meta_data('_oxpay_invoice_code', $invoice_code);
             }
             if (!empty($status)) {

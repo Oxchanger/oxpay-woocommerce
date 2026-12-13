@@ -2,7 +2,7 @@
 
 [![Live Gateway](https://img.shields.io/badge/Live-oxwallet.app%2Foxpay-7c3aed)](https://oxwallet.app/oxpay)
 [![Telegram Mini App](https://img.shields.io/badge/Telegram-@OxWalletAppBot-229ED9)](https://t.me/OxWalletAppBot/wallet)
-[![Version](https://img.shields.io/badge/Version-1.1.0-10b981)](https://github.com/Oxchanger/oxpay-woocommerce)
+[![Version](https://img.shields.io/badge/Version-1.1.1-10b981)](https://github.com/Oxchanger/oxpay-woocommerce)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Accept **USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, BTC & more** directly in **WooCommerce** with **0.5% flat fee**, **zero KYC**, **HPOS + Checkout Blocks support**, and **optional Non-Custodial Direct Wallet settlement**.

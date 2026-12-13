@@ -3,7 +3,7 @@
  * Plugin Name:       OxPay Crypto Payment Gateway for WooCommerce
  * Plugin URI:        https://oxwallet.app/oxpay
  * Description:       Accept USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, BTC & more in WooCommerce via OxPay (Non-Custodial Direct Wallet or Custodial Vault).
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            OxWallet / OxLabs
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('OXPAY_WC_VERSION', '1.1.0');
+define('OXPAY_WC_VERSION', '1.1.1');
 define('OXPAY_WC_PLUGIN_FILE', __FILE__);
 define('OXPAY_WC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('OXPAY_WC_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -205,7 +205,7 @@ function oxpay_init_wc_gateway() {
                 return new WP_Error('oxpay_invalid_request', 'Missing OxPay API key or invoice code.');
             }
 
-            $response = wp_remote_get(
+            $response = wp_safe_remote_get(
                 $this->api_url . '/v1/pay/invoices/' . rawurlencode($invoice_code),
                 array(
                     'timeout' => 20,
@@ -270,7 +270,7 @@ function oxpay_init_wc_gateway() {
                 ),
             );
 
-            $response = wp_remote_post(
+            $response = wp_safe_remote_post(
                 $this->api_url . '/v1/pay/invoices',
                 array(
                     'timeout' => 20,
@@ -310,9 +310,14 @@ function oxpay_init_wc_gateway() {
                 return array('result' => 'failure');
             }
 
-            $inv          = $body['invoice'];
-            $invoice_code = isset($inv['invoiceCode']) ? sanitize_text_field($inv['invoiceCode']) : '';
-            $checkout_url = esc_url_raw($inv['checkoutUrl']);
+            $inv             = $body['invoice'];
+            $invoice_code    = isset($inv['invoiceCode']) ? sanitize_text_field($inv['invoiceCode']) : '';
+            $checkout_url    = esc_url_raw($inv['checkoutUrl'], array('https'));
+            $checkout_scheme = strtolower((string) wp_parse_url($checkout_url, PHP_URL_SCHEME));
+            if ('' === $checkout_url || 'https' !== $checkout_scheme) {
+                wc_add_notice(__('OxPay returned an invalid checkout URL.', 'oxpay-woocommerce'), 'error');
+                return array('result' => 'failure');
+            }
 
             $order->update_meta_data('_oxpay_invoice_code', $invoice_code);
             $order->update_meta_data('_oxpay_checkout_url', $checkout_url);
@@ -374,10 +379,7 @@ function oxpay_init_wc_gateway() {
          * @param array $payload
          */
         protected function send_json_response($status_code, array $payload) {
-            status_header((int) $status_code);
-            header('Content-Type: application/json; charset=utf-8');
-            echo wp_json_encode($payload);
-            exit;
+            wp_send_json($payload, (int) $status_code);
         }
 
         /**
@@ -418,6 +420,10 @@ function oxpay_init_wc_gateway() {
 
             if (!$order) {
                 $this->send_json_response(404, array('error' => 'Order not found'));
+            }
+
+            if ($order->get_payment_method() !== $this->id) {
+                $this->send_json_response(409, array('error' => 'Order does not use OxPay payment method'));
             }
 
             $status        = isset($inv['status']) ? strtoupper(sanitize_text_field($inv['status'])) : '';
@@ -462,10 +468,12 @@ function oxpay_init_wc_gateway() {
                 }
                 $order->save();
             } elseif ('PARTIALLY_PAID' === $status) {
-                $order->update_status(
-                    'on-hold',
-                    sprintf('OxPay partial payment received (%s %s). Tx: %s', $received, $symbol, $tx_hash)
-                );
+                if (!$order->is_paid() && !$order->has_status('on-hold')) {
+                    $order->update_status(
+                        'on-hold',
+                        sprintf('OxPay partial payment received (%s %s). Tx: %s', $received, $symbol, $tx_hash)
+                    );
+                }
                 $order->save();
             } elseif ('EXPIRED' === $status || 'FAILED' === $status) {
                 if ($order->has_status('pending')) {

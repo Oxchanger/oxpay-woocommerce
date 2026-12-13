@@ -4,7 +4,7 @@ Tags: woocommerce, crypto payments, usdt, bitcoin, ton
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 WC requires at least: 6.0
@@ -32,6 +32,18 @@ Accept USDT, USDC, TON, SOL & BTC in WooCommerce with 0.5% flat fee, zero KYC, a
 * **HMAC-SHA256 Signed Webhooks & Replay Protection:** Cryptographically verified automatic order updates for `PAID`, `OVERPAID`, `PARTIALLY_PAID`, `EXPIRED`, and `FAILED` statuses, with configurable timestamp replay protection.
 * **Zero KYC Onboarding:** Generate your Live (`oxp_live_...`) or Sandbox (`oxp_test_...`) API key immediately inside [OxWallet Merchant Hub](https://oxwallet.app/oxpay) or Telegram (`https://t.me/OxWalletAppBot/wallet`).
 * **Open-Source MIT License:** Inspect or contribute at [github.com/Oxchanger/oxpay-woocommerce](https://github.com/Oxchanger/oxpay-woocommerce).
+
+== External services ==
+
+This plugin connects to the **OxPay Payment API** operated by OxWallet / OxLabs (`https://oxwallet.app/v1/pay/invoices`) to create hosted cryptocurrency payment invoices and verify invoice statuses.
+
+* **When data is sent:** Data is transmitted only when a customer chooses OxPay at WooCommerce checkout to initiate a payment, or when an existing invoice is queried via `get_invoice()`.
+* **What data is sent:** Order total (`amount`), order `currency`, WooCommerce `orderId`, store order `title`, optional `custodyMode`, customer billing `email` and `name`, store callback URLs (`returnUrl`, `cancelUrl`, `webhookUrl`), and plugin metadata (`platform`, `pluginVersion`).
+* **Service provider & legal documentation:**
+  * OxPay Gateway Overview: [https://oxwallet.app/oxpay](https://oxwallet.app/oxpay)
+  * Terms of Service: [https://oxwallet.app/terms](https://oxwallet.app/terms)
+  * Privacy Policy: [https://oxwallet.app/privacy](https://oxwallet.app/privacy)
+  * Security Architecture: [https://oxwallet.app/security](https://oxwallet.app/security)
 
 == Installation ==
 
@@ -68,6 +80,12 @@ Every OxPay webhook is signed with HMAC-SHA256 using `X-OxPay-Timestamp + "." + 
 
 == Changelog ==
 
+= 1.1.1 =
+* Added `External services` disclosure section to `readme.txt` with Terms of Service, Privacy Policy, and Security links for WordPress.org Plugin Directory compliance.
+* Replaced manual JSON echo with `wp_send_json()` in webhook responses.
+* Switched API HTTP calls to `wp_safe_remote_get()` and `wp_safe_remote_post()` with strict HTTPS scheme validation on `checkoutUrl`.
+* Hardened webhook processing to verify `$order->get_payment_method() === $this->id` and prevent `PARTIALLY_PAID` events from downgrading already paid or on-hold orders.
+
 = 1.1.0 =
 * Added WooCommerce High-Performance Order Storage (HPOS / `custom_order_tables`) compatibility declaration.
 * Added native WooCommerce Checkout Blocks integration (`includes/class-oxpay-blocks-support.php` and `assets/js/oxpay-blocks.js`).
@@ -81,6 +99,9 @@ Every OxPay webhook is signed with HMAC-SHA256 using `X-OxPay-Timestamp + "." + 
 * Initial public release with WooCommerce hosted checkout, Non-Custodial & Custodial modes, Sandbox/Live API keys, and HMAC-SHA256 verified webhooks.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Adds WordPress.org external services disclosure, `wp_send_json()` responses, `wp_safe_remote_*` HTTP calls with HTTPS checkout URL validation, and webhook order-state downgrade protection.
 
 = 1.1.0 =
 Adds WooCommerce HPOS & Checkout Blocks support, webhook timestamp replay protection, and WordPress.org Plugin Directory compliance.

@@ -4,7 +4,7 @@ Tags: woocommerce, crypto payments, usdt, bitcoin, ton
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 WC requires at least: 6.0
@@ -38,7 +38,7 @@ Accept USDT, USDC, TON, SOL & BTC in WooCommerce with 0.5% flat fee, zero KYC, a
 This plugin connects to the **OxPay Payment API** operated by OxWallet / OxLabs (`https://oxwallet.app/v1/pay/invoices`) to create hosted cryptocurrency payment invoices and verify invoice statuses.
 
 * **When data is sent:** Data is transmitted only when a customer chooses OxPay at WooCommerce checkout to initiate a payment, or when an existing invoice is queried via `get_invoice()`.
-* **What data is sent:** Order total (`amount`), order `currency`, WooCommerce `orderId`, store order `title`, optional `custodyMode`, customer billing `email` and `name`, store callback URLs (`returnUrl`, `cancelUrl`, `webhookUrl`), and plugin metadata (`platform`, `pluginVersion`).
+* **What data is sent:** Order total (`amount`), order `currency`, WooCommerce `orderId`, store order `title`, optional `custodyMode`, `allowFiat`, and `fiatFeePayer` overrides, customer billing `email` and `name`, store callback URLs (`returnUrl`, `cancelUrl`, `webhookUrl`), and plugin metadata (`platform`, `pluginVersion`).
 * **Service provider & legal documentation:**
   * OxPay Gateway Overview: [https://oxwallet.app/oxpay](https://oxwallet.app/oxpay)
   * Terms of Service: [https://oxwallet.app/terms](https://oxwallet.app/terms)
@@ -79,6 +79,9 @@ Every OxPay webhook is signed with HMAC-SHA256 using `X-OxPay-Timestamp + "." + 
 4. WooCommerce order details showing automatic OxPay confirmation note and transaction hash.
 
 == Changelog ==
+
+= 1.1.2 =
+* Added `allow_fiat` (`Allow Card / Apple Pay / Google Pay`) and `fiat_fee_payer` (`Customer` vs `Merchant`) gateway settings wired directly to `allowFiat` and `fiatFeePayer` on `POST /v1/pay/invoices`.
 
 = 1.1.1 =
 * Added `External services` disclosure section to `readme.txt` with Terms of Service, Privacy Policy, and Security links for WordPress.org Plugin Directory compliance.

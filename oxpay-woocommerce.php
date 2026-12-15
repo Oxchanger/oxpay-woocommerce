@@ -3,7 +3,7 @@
  * Plugin Name:       OxPay Crypto Payment Gateway for WooCommerce
  * Plugin URI:        https://oxwallet.app/oxpay
  * Description:       Accept USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, BTC & more in WooCommerce via OxPay (Non-Custodial Direct Wallet or Custodial Vault).
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            OxWallet / OxLabs
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('OXPAY_WC_VERSION', '1.1.1');
+define('OXPAY_WC_VERSION', '1.1.2');
 define('OXPAY_WC_PLUGIN_FILE', __FILE__);
 define('OXPAY_WC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('OXPAY_WC_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -87,6 +87,12 @@ function oxpay_init_wc_gateway() {
         /** @var string */
         public $custody_mode;
 
+        /** @var string */
+        public $allow_fiat;
+
+        /** @var string */
+        public $fiat_fee_payer;
+
         /** @var bool */
         public $replay_protection;
 
@@ -109,6 +115,8 @@ function oxpay_init_wc_gateway() {
             $this->api_key           = trim(sanitize_text_field($this->get_option('api_key', '')));
             $this->webhook_secret    = trim(sanitize_text_field($this->get_option('webhook_secret', '')));
             $this->custody_mode      = sanitize_key($this->get_option('custody_mode', ''));
+            $this->allow_fiat        = sanitize_key($this->get_option('allow_fiat', ''));
+            $this->fiat_fee_payer    = sanitize_key($this->get_option('fiat_fee_payer', ''));
             $this->replay_protection = ('yes' === $this->get_option('replay_protection', 'yes'));
             $this->replay_window     = max(60, absint($this->get_option('replay_window', 300)));
 
@@ -171,6 +179,28 @@ function oxpay_init_wc_gateway() {
                         ''              => __('Use Store Default', 'oxpay-woocommerce'),
                         'non_custodial' => __('Non-Custodial (Direct to Merchant Wallet)', 'oxpay-woocommerce'),
                         'custodial'     => __('Custodial (OxPay Merchant Vault)', 'oxpay-woocommerce'),
+                    ),
+                ),
+                'allow_fiat' => array(
+                    'title'       => __('Allow Card / Apple Pay / Google Pay', 'oxpay-woocommerce'),
+                    'type'        => 'select',
+                    'default'     => '',
+                    'description' => __('Let customers without crypto pay via Visa, Mastercard, Apple Pay, or Google Pay and automatically settle to your store in USDT.', 'oxpay-woocommerce'),
+                    'options'     => array(
+                        ''    => __('Use Store Default', 'oxpay-woocommerce'),
+                        'yes' => __('Enabled (Allow Fiat Card Checkout)', 'oxpay-woocommerce'),
+                        'no'  => __('Disabled (Crypto Only)', 'oxpay-woocommerce'),
+                    ),
+                ),
+                'fiat_fee_payer' => array(
+                    'title'       => __('Card Checkout Fee Payer', 'oxpay-woocommerce'),
+                    'type'        => 'select',
+                    'default'     => '',
+                    'description' => __('Applies when Card / Apple Pay checkout is enabled.', 'oxpay-woocommerce'),
+                    'options'     => array(
+                        ''         => __('Use Store Default', 'oxpay-woocommerce'),
+                        'customer' => __('Customer Pays Card Fee', 'oxpay-woocommerce'),
+                        'merchant' => __('Merchant Absorbs Card Fee', 'oxpay-woocommerce'),
                     ),
                 ),
                 'replay_protection' => array(
@@ -269,6 +299,16 @@ function oxpay_init_wc_gateway() {
                     'pluginVersion' => OXPAY_WC_VERSION,
                 ),
             );
+
+            if ('yes' === $this->allow_fiat) {
+                $payload['allowFiat'] = true;
+            } elseif ('no' === $this->allow_fiat) {
+                $payload['allowFiat'] = false;
+            }
+
+            if (in_array($this->fiat_fee_payer, array('customer', 'merchant'), true)) {
+                $payload['fiatFeePayer'] = $this->fiat_fee_payer;
+            }
 
             $response = wp_safe_remote_post(
                 $this->api_url . '/v1/pay/invoices',

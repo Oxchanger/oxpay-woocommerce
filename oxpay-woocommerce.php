@@ -10,8 +10,7 @@
  * Author URI:        https://oxwallet.app
  * License:           MIT
  * License URI:       https://opensource.org/licenses/MIT
- * Text Domain:       oxpay-woocommerce
- * Domain Path:       /languages
+ * Text Domain:       oxpay-crypto-payment-gateway-for-woocommerce
  * WC requires at least: 6.0
  * WC tested up to:   9.6
  */
@@ -41,7 +40,7 @@ add_action('before_woocommerce_init', function () {
  */
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {
     $settings_url = admin_url('admin.php?page=wc-settings&tab=checkout&section=oxpay_crypto');
-    $settings_link = '<a href="' . esc_url($settings_url) . '">' . esc_html__('Settings', 'oxpay-woocommerce') . '</a>';
+    $settings_link = '<a href="' . esc_url($settings_url) . '">' . esc_html__('Settings', 'oxpay-crypto-payment-gateway-for-woocommerce') . '</a>';
     array_unshift($links, $settings_link);
     return $links;
 });
@@ -101,8 +100,8 @@ function oxpay_init_wc_gateway() {
 
         public function __construct() {
             $this->id                 = 'oxpay_crypto';
-            $this->method_title       = __('OxPay Crypto Gateway (OxWallet)', 'oxpay-woocommerce');
-            $this->method_description = __('Accept global crypto payments (USDT TRC-20/TON/BEP-20/Polygon/Arbitrum/Base/ERC-20, USDC, TON, SOL, BTC) in Non-Custodial or Custodial mode.', 'oxpay-woocommerce');
+            $this->method_title       = __('OxPay Crypto Gateway (OxWallet)', 'oxpay-crypto-payment-gateway-for-woocommerce');
+            $this->method_description = __('Accept global crypto payments (USDT TRC-20/TON/BEP-20/Polygon/Arbitrum/Base/ERC-20, USDC, TON, SOL, BTC) in Non-Custodial or Custodial mode.', 'oxpay-crypto-payment-gateway-for-woocommerce');
             $this->has_fields         = false;
             $this->supports           = array('products');
 
@@ -132,89 +131,89 @@ function oxpay_init_wc_gateway() {
 
             $this->form_fields = array(
                 'enabled' => array(
-                    'title'   => __('Enable/Disable', 'oxpay-woocommerce'),
+                    'title'   => __('Enable/Disable', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'    => 'checkbox',
-                    'label'   => __('Enable OxPay Crypto Payment Gateway', 'oxpay-woocommerce'),
+                    'label'   => __('Enable OxPay Crypto Payment Gateway', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'default' => 'yes',
                 ),
                 'title' => array(
-                    'title'       => __('Checkout Title', 'oxpay-woocommerce'),
+                    'title'       => __('Checkout Title', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'text',
-                    'default'     => __('Pay with Crypto (USDT, TON, BTC, SOL)', 'oxpay-woocommerce'),
+                    'default'     => __('Pay with Crypto (USDT, TON, BTC, SOL)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'desc_tip'    => true,
-                    'description' => __('Payment method title shown to customers during checkout.', 'oxpay-woocommerce'),
+                    'description' => __('Payment method title shown to customers during checkout.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                 ),
                 'description' => array(
-                    'title'       => __('Description', 'oxpay-woocommerce'),
+                    'title'       => __('Description', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'textarea',
-                    'default'     => __('Pay securely with USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, or Bitcoin.', 'oxpay-woocommerce'),
+                    'default'     => __('Pay securely with USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, or Bitcoin.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'desc_tip'    => true,
-                    'description' => __('Payment method description shown to customers during checkout.', 'oxpay-woocommerce'),
+                    'description' => __('Payment method description shown to customers during checkout.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                 ),
                 'api_url' => array(
-                    'title'       => __('OxPay API Base URL', 'oxpay-woocommerce'),
+                    'title'       => __('OxPay API Base URL', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'url',
                     'default'     => 'https://oxwallet.app',
-                    'description' => __('Default: https://oxwallet.app', 'oxpay-woocommerce'),
+                    'description' => __('Default: https://oxwallet.app', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                 ),
                 'api_key' => array(
-                    'title'       => __('OxPay API Key (X-OxPay-Key)', 'oxpay-woocommerce'),
+                    'title'       => __('OxPay API Key (X-OxPay-Key)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'password',
-                    'description' => __('Paste your Live (oxp_live_...) or Sandbox (oxp_test_...) API key from OxWallet -> OxPay -> API & Plugins.', 'oxpay-woocommerce'),
+                    'description' => __('Paste your Live (oxp_live_...) or Sandbox (oxp_test_...) API key from OxWallet -> OxPay -> API & Plugins.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                 ),
                 'webhook_secret' => array(
-                    'title'       => __('Webhook Secret (HMAC-SHA256)', 'oxpay-woocommerce'),
+                    'title'       => __('Webhook Secret (HMAC-SHA256)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'password',
                     'description' => sprintf(
                         /* translators: %s: Webhook URL */
-                        __('Set your OxPay Webhook URL to: %s', 'oxpay-woocommerce'),
+                        __('Set your OxPay Webhook URL to: %s', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                         '<code>' . esc_html($webhook_url) . '</code>'
                     ),
                 ),
                 'custody_mode' => array(
-                    'title'   => __('Custody Mode Override', 'oxpay-woocommerce'),
+                    'title'   => __('Custody Mode Override', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'    => 'select',
                     'default' => '',
                     'options' => array(
-                        ''              => __('Use Store Default', 'oxpay-woocommerce'),
-                        'non_custodial' => __('Non-Custodial (Direct to Merchant Wallet)', 'oxpay-woocommerce'),
-                        'custodial'     => __('Custodial (OxPay Merchant Vault)', 'oxpay-woocommerce'),
+                        ''              => __('Use Store Default', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                        'non_custodial' => __('Non-Custodial (Direct to Merchant Wallet)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                        'custodial'     => __('Custodial (OxPay Merchant Vault)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     ),
                 ),
                 'allow_fiat' => array(
-                    'title'       => __('Allow Card / Apple Pay / Google Pay', 'oxpay-woocommerce'),
+                    'title'       => __('Allow Card / Apple Pay / Google Pay', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'select',
                     'default'     => '',
-                    'description' => __('Let customers without crypto pay via Visa, Mastercard, Apple Pay, or Google Pay and automatically settle to your store in USDT.', 'oxpay-woocommerce'),
+                    'description' => __('Let customers without crypto pay via Visa, Mastercard, Apple Pay, or Google Pay and automatically settle to your store in USDT.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'options'     => array(
-                        ''    => __('Use Store Default', 'oxpay-woocommerce'),
-                        'yes' => __('Enabled (Allow Fiat Card Checkout)', 'oxpay-woocommerce'),
-                        'no'  => __('Disabled (Crypto Only)', 'oxpay-woocommerce'),
+                        ''    => __('Use Store Default', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                        'yes' => __('Enabled (Allow Fiat Card Checkout)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                        'no'  => __('Disabled (Crypto Only)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     ),
                 ),
                 'fiat_fee_payer' => array(
-                    'title'       => __('Card Checkout Fee Payer', 'oxpay-woocommerce'),
+                    'title'       => __('Card Checkout Fee Payer', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'select',
                     'default'     => '',
-                    'description' => __('Applies when Card / Apple Pay checkout is enabled.', 'oxpay-woocommerce'),
+                    'description' => __('Applies when Card / Apple Pay checkout is enabled.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'options'     => array(
-                        ''         => __('Use Store Default', 'oxpay-woocommerce'),
-                        'customer' => __('Customer Pays Card Fee', 'oxpay-woocommerce'),
-                        'merchant' => __('Merchant Absorbs Card Fee', 'oxpay-woocommerce'),
+                        ''         => __('Use Store Default', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                        'customer' => __('Customer Pays Card Fee', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                        'merchant' => __('Merchant Absorbs Card Fee', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     ),
                 ),
                 'replay_protection' => array(
-                    'title'       => __('Webhook Replay Protection', 'oxpay-woocommerce'),
+                    'title'       => __('Webhook Replay Protection', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'checkbox',
-                    'label'       => __('Reject webhook requests with expired timestamps', 'oxpay-woocommerce'),
+                    'label'       => __('Reject webhook requests with expired timestamps', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'default'     => 'yes',
-                    'description' => __('Verifies X-OxPay-Timestamp is within the configured tolerance window to prevent replay attacks.', 'oxpay-woocommerce'),
+                    'description' => __('Verifies X-OxPay-Timestamp is within the configured tolerance window to prevent replay attacks.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                 ),
                 'replay_window' => array(
-                    'title'       => __('Replay Tolerance (Seconds)', 'oxpay-woocommerce'),
+                    'title'       => __('Replay Tolerance (Seconds)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'type'        => 'number',
                     'default'     => '300',
-                    'description' => __('Maximum allowed age in seconds for incoming webhook timestamps (minimum 60, default 300).', 'oxpay-woocommerce'),
+                    'description' => __('Maximum allowed age in seconds for incoming webhook timestamps (minimum 60, default 300).', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                     'custom_attributes' => array(
                         'min'  => 60,
                         'step' => 10,
@@ -269,12 +268,12 @@ function oxpay_init_wc_gateway() {
         public function process_payment($order_id) {
             $order = wc_get_order(absint($order_id));
             if (!$order) {
-                wc_add_notice(__('Order not found.', 'oxpay-woocommerce'), 'error');
+                wc_add_notice(__('Order not found.', 'oxpay-crypto-payment-gateway-for-woocommerce'), 'error');
                 return array('result' => 'failure');
             }
 
             if (empty($this->api_key)) {
-                wc_add_notice(__('OxPay API Key is not configured.', 'oxpay-woocommerce'), 'error');
+                wc_add_notice(__('OxPay API Key is not configured.', 'oxpay-crypto-payment-gateway-for-woocommerce'), 'error');
                 return array('result' => 'failure');
             }
 
@@ -326,7 +325,7 @@ function oxpay_init_wc_gateway() {
                 wc_add_notice(
                     sprintf(
                         /* translators: %s: error message */
-                        __('OxPay connection error: %s', 'oxpay-woocommerce'),
+                        __('OxPay connection error: %s', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                         esc_html($response->get_error_message())
                     ),
                     'error'
@@ -338,11 +337,11 @@ function oxpay_init_wc_gateway() {
             $body = json_decode(wp_remote_retrieve_body($response), true);
 
             if ($code < 200 || $code >= 300 || empty($body['invoice']['checkoutUrl'])) {
-                $err = is_array($body) && !empty($body['error']) ? $body['error'] : __('Could not create OxPay invoice.', 'oxpay-woocommerce');
+                $err = is_array($body) && !empty($body['error']) ? $body['error'] : __('Could not create OxPay invoice.', 'oxpay-crypto-payment-gateway-for-woocommerce');
                 wc_add_notice(
                     sprintf(
                         /* translators: %s: error message */
-                        __('OxPay error: %s', 'oxpay-woocommerce'),
+                        __('OxPay error: %s', 'oxpay-crypto-payment-gateway-for-woocommerce'),
                         esc_html($err)
                     ),
                     'error'
@@ -355,7 +354,7 @@ function oxpay_init_wc_gateway() {
             $checkout_url    = esc_url_raw($inv['checkoutUrl'], array('https'));
             $checkout_scheme = strtolower((string) wp_parse_url($checkout_url, PHP_URL_SCHEME));
             if ('' === $checkout_url || 'https' !== $checkout_scheme) {
-                wc_add_notice(__('OxPay returned an invalid checkout URL.', 'oxpay-woocommerce'), 'error');
+                wc_add_notice(__('OxPay returned an invalid checkout URL.', 'oxpay-crypto-payment-gateway-for-woocommerce'), 'error');
                 return array('result' => 'failure');
             }
 

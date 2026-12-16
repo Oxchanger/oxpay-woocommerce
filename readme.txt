@@ -1,8 +1,8 @@
 === OxPay Crypto Payment Gateway for WooCommerce ===
-Contributors: oxpaylabs
+Contributors: oxwalletapp
 Tags: woocommerce, crypto payments, usdt, bitcoin, ton
 Requires at least: 5.8
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1.2
 License: MIT

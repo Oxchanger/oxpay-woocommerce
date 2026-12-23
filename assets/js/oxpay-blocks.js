@@ -21,7 +21,7 @@
     var settings = getSetting('oxpay_crypto_data', {});
     var defaultTitle = 'Pay with Crypto (USDT, TON, BTC, SOL)';
     var defaultDescription =
-        'Instant crypto checkout powered by OxPay / OxWallet. Supports USDT, USDC, TON, SOL, and BTC.';
+        'Pay securely with USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, or Bitcoin.';
 
     var labelText = decodeEntities(settings.title || defaultTitle);
     var descriptionText = decodeEntities(settings.description || defaultDescription);

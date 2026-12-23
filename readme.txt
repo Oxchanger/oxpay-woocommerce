@@ -1,10 +1,10 @@
-=== OxPay Crypto Payment Gateway for WooCommerce ===
+=== OxWallet Crypto Checkout for WooCommerce ===
 Contributors: oxwalletapp
 Tags: woocommerce, crypto payments, usdt, bitcoin, ton
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 WC requires at least: 6.0
@@ -14,7 +14,7 @@ Accept USDT, USDC, TON, SOL & BTC in WooCommerce with 0.5% flat fee, zero KYC, a
 
 == Description ==
 
-**OxPay** (by [OxWallet / OxLabs](https://oxwallet.app/oxpay)) lets any WooCommerce store accept global cryptocurrency payments in under 60 seconds — with **zero KYC friction**, **0.5% flat fee**, **WooCommerce HPOS & Checkout Blocks support**, and **your choice of settlement mode**:
+**OxWallet Crypto Checkout** (by [OxWallet](https://oxwallet.app/oxpay)) lets any WooCommerce store accept global cryptocurrency payments in under 60 seconds — with **zero KYC friction**, **0.5% flat fee**, **WooCommerce HPOS & Checkout Blocks support**, and **your choice of settlement mode**:
 
 * **Non-Custodial Direct Wallet Mode:** Customer payments settle directly into your own self-custodied wallet address.
 * **Custodial Merchant Vault Mode:** Unified multi-chain reconciliation with instant ledger accounting and automated withdrawals.
@@ -35,24 +35,24 @@ Accept USDT, USDC, TON, SOL & BTC in WooCommerce with 0.5% flat fee, zero KYC, a
 
 == External services ==
 
-This plugin connects to the **OxPay Payment API** operated by OxWallet / OxLabs (`https://oxwallet.app/v1/pay/invoices`) to create hosted cryptocurrency payment invoices and verify invoice statuses.
+This plugin connects to the **OxWallet Payment API** (`https://oxwallet.app/v1/pay/invoices`) to create hosted cryptocurrency payment invoices and verify invoice statuses.
 
-* **When data is sent:** Data is transmitted only when a customer chooses OxPay at WooCommerce checkout to initiate a payment, or when an existing invoice is queried via `get_invoice()`.
+* **When data is sent:** Data is transmitted only when a customer chooses crypto checkout at WooCommerce checkout to initiate a payment, or when an existing invoice is queried via `get_invoice()`.
 * **What data is sent:** Order total (`amount`), order `currency`, WooCommerce `orderId`, store order `title`, optional `custodyMode`, `allowFiat`, and `fiatFeePayer` overrides, customer billing `email` and `name`, store callback URLs (`returnUrl`, `cancelUrl`, `webhookUrl`), and plugin metadata (`platform`, `pluginVersion`).
 * **Service provider & legal documentation:**
-  * OxPay Gateway Overview: [https://oxwallet.app/oxpay](https://oxwallet.app/oxpay)
+  * OxWallet Merchant Hub: [https://oxwallet.app/oxpay](https://oxwallet.app/oxpay)
   * Terms of Service: [https://oxwallet.app/terms](https://oxwallet.app/terms)
   * Privacy Policy: [https://oxwallet.app/privacy](https://oxwallet.app/privacy)
   * Security Architecture: [https://oxwallet.app/security](https://oxwallet.app/security)
 
 == Installation ==
 
-1. Install directly from the WordPress Plugin Directory, or upload `oxpay-woocommerce.zip` via **Plugins -> Add New -> Upload Plugin**.
-2. Activate **OxPay Crypto Payment Gateway for WooCommerce**.
+1. Install directly from the WordPress Plugin Directory, or upload the plugin ZIP via **Plugins -> Add New -> Upload Plugin**.
+2. Activate **OxWallet Crypto Checkout for WooCommerce**.
 3. Open [OxWallet Merchant Hub](https://oxwallet.app/oxpay) (or `https://t.me/OxWalletAppBot/wallet`), create a store, and copy your **API Key** (`X-OxPay-Key`) and **Webhook Secret**.
-4. In WordPress Admin, click **Settings** under the plugin (or go to **WooCommerce -> Settings -> Payments -> OxPay Crypto Gateway**).
+4. In WordPress Admin, click **Settings** under the plugin (or go to **WooCommerce -> Settings -> Payments -> OxWallet Crypto Checkout**).
 5. Paste your **API Key** and **Webhook Secret**, choose your **Custody Mode**, and save changes.
-6. Set your OxPay Webhook URL in OxWallet Merchant Hub to `https://YOUR-SITE.com/?wc-api=wc_gateway_oxpay` and click **Test Webhook**.
+6. Set your Webhook URL in OxWallet Merchant Hub to `https://YOUR-SITE.com/?wc-api=wc_gateway_oxpay` and click **Test Webhook**.
 
 == Frequently Asked Questions ==
 
@@ -80,6 +80,11 @@ Every OxPay webhook is signed with HMAC-SHA256 using `X-OxPay-Timestamp + "." + 
 
 == Changelog ==
 
+= 1.1.3 =
+* Renamed plugin display name and slug to `OxWallet Crypto Checkout for WooCommerce` (`oxwallet-crypto-checkout-for-woocommerce`) and updated the Text Domain to match.
+* Added `Requires Plugins: woocommerce` header.
+* Removed "powered by" attribution from default customer-facing checkout descriptions.
+
 = 1.1.2 =
 * Added `allow_fiat` (`Allow Card / Apple Pay / Google Pay`) and `fiat_fee_payer` (`Customer` vs `Merchant`) gateway settings wired directly to `allowFiat` and `fiatFeePayer` on `POST /v1/pay/invoices`.
 
@@ -102,6 +107,9 @@ Every OxPay webhook is signed with HMAC-SHA256 using `X-OxPay-Timestamp + "." + 
 * Initial public release with WooCommerce hosted checkout, Non-Custodial & Custodial modes, Sandbox/Live API keys, and HMAC-SHA256 verified webhooks.
 
 == Upgrade Notice ==
+
+= 1.1.3 =
+Updates plugin name, slug/text domain, adds `Requires Plugins: woocommerce`, and removes default "powered by" text from checkout descriptions.
 
 = 1.1.1 =
 Adds WordPress.org external services disclosure, `wp_send_json()` responses, `wp_safe_remote_*` HTTP calls with HTTPS checkout URL validation, and webhook order-state downgrade protection.

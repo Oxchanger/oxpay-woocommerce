@@ -69,10 +69,10 @@ final class WC_Gateway_OxPay_Blocks_Support extends AbstractPaymentMethodType {
         return array(
             'title'       => isset($this->settings['title']) && '' !== $this->settings['title']
                 ? sanitize_text_field($this->settings['title'])
-                : __('Pay with Crypto (USDT, TON, BTC, SOL)', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                : __('Pay with Crypto (USDT, TON, BTC, SOL)', 'oxwallet-crypto-checkout-for-woocommerce'),
             'description' => isset($this->settings['description']) && '' !== $this->settings['description']
                 ? wp_kses_post($this->settings['description'])
-                : __('Pay securely with USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, or Bitcoin.', 'oxpay-crypto-payment-gateway-for-woocommerce'),
+                : __('Pay securely with USDT (TRC-20, TON, BEP-20, Polygon, Arbitrum, Base, ERC-20), USDC, TON, SOL, or Bitcoin.', 'oxwallet-crypto-checkout-for-woocommerce'),
             'supports'    => array('products'),
         );
     }

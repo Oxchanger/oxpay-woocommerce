@@ -1,4 +1,4 @@
-# OxPay Crypto Payment Gateway for WooCommerce
+# OxWallet Crypto Checkout for WooCommerce
 
 [![Live Gateway](https://img.shields.io/badge/Live-oxwallet.app%2Foxpay-7c3aed)](https://oxwallet.app/oxpay)
 [![Telegram Mini App](https://img.shields.io/badge/Telegram-@OxWalletAppBot-229ED9)](https://t.me/OxWalletAppBot/wallet)

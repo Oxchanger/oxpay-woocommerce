@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce Checkout Blocks integration for OxPay Crypto Payment Gateway.
+ * WooCommerce Checkout Blocks integration for OxWallet Crypto Checkout.
  *
  * @package OxPay_WooCommerce
  */
